@@ -1,0 +1,95 @@
+/* ========================================================
+   GLOBAL E-COMMERCE THEME VARIABLES & DESIGN TOKENS
+   DeopersIndia Design System (Customizable for Clients)
+   ======================================================== */
+
+:root {
+  /* Brand Primary & Accents (DeopersIndia Blue & Warm Gold) */
+  --theme-primary: #0066ff;
+  /* Vibrant Royal Blue */
+  --theme-primary-hover: #0052cc;
+  --theme-primary-light: #ebf3ff;
+  --theme-primary-dark: #0040a8;
+
+  --theme-secondary: #0b1528;
+  /* Deep Header/Footer Navy */
+  --theme-secondary-hover: #16243e;
+  --theme-secondary-card: #111e38;
+
+  --theme-accent: #ffb800;
+  /* Yellow/Gold Deals & Badges */
+  --theme-accent-hover: #e5a600;
+  --theme-accent-light: #fff9e6;
+
+  /* Direct Action Colors (WhatsApp & Phone) */
+  --theme-whatsapp: #25d366;
+  --theme-whatsapp-hover: #128c7e;
+  --theme-whatsapp-light: #e8f9ef;
+  --theme-call: #0284c7;
+  --theme-call-hover: #0369a1;
+
+  /* Status Colors */
+  --theme-success: #10b981;
+  --theme-warning: #f59e0b;
+  --theme-danger: #ef4444;
+  /* Discount Badges */
+  --theme-info: #0066ff;
+
+  /* Neutral Backgrounds & Borders */
+  --theme-bg-main: #ffffff;
+  /* Pure White UI Background */
+  --theme-bg-card: #ffffff;
+  --theme-bg-subtle: #f8fafc;
+  --theme-border: #e2e8f0;
+  --theme-border-hover: #cbd5e1;
+
+  /* Typography */
+  --theme-text-primary: #0b1528;
+  --theme-text-secondary: #475569;
+  --theme-text-muted: #94a3b8;
+
+  /* Transitions & Radii */
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+  --radius-full: 9999px;
+  --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* Custom Utility Classes */
+.btn-primary {
+  background-color: var(--theme-primary);
+  color: #ffffff;
+  transition: all var(--transition-fast);
+}
+
+.btn-primary:hover {
+  background-color: var(--theme-primary-hover);
+}
+
+.btn-whatsapp {
+  background-color: var(--theme-whatsapp);
+  color: #ffffff;
+  transition: all var(--transition-fast);
+}
+
+.btn-whatsapp:hover {
+  background-color: var(--theme-whatsapp-hover);
+}
+
+.btn-call {
+  background-color: var(--theme-call);
+  color: #ffffff;
+  transition: all var(--transition-fast);
+}
+
+.btn-call:hover {
+  background-color: var(--theme-call-hover);
+}
+
+/* Smooth transitions */
+.smooth-hover {
+  transition: all 0.2s ease-in-out;
+}

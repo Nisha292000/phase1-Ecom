@@ -1,0 +1,79 @@
+# ===========================
+# FRONTEND (Next.js)
+# ===========================
+
+# Dependencies
+frontend/node_modules/
+
+# Next.js build output
+frontend/.next/
+frontend/out/
+
+# Production build
+frontend/build/
+
+# Environment variables
+frontend/.env
+frontend/.env.local
+frontend/.env.development.local
+frontend/.env.test.local
+frontend/.env.production.local
+
+# Debug logs
+frontend/npm-debug.log*
+frontend/yarn-debug.log*
+frontend/yarn-error.log*
+frontend/.pnpm-debug.log*
+
+# TypeScript
+frontend/*.tsbuildinfo
+frontend/next-env.d.ts
+
+# Vercel
+frontend/.vercel
+
+# Misc
+frontend/.DS_Store
+frontend/*.pem
+
+
+# ===========================
+# BACKEND (Node.js / Express)
+# ===========================
+
+# Dependencies
+backend/node_modules/
+
+# Environment variables
+backend/.env
+backend/.env.local
+backend/.env.development
+backend/.env.production
+
+# Logs
+backend/logs/
+backend/*.log
+backend/npm-debug.log*
+backend/yarn-debug.log*
+backend/yarn-error.log*
+
+# Build output (if applicable)
+backend/dist/
+backend/build/
+
+# Uploaded files / media
+backend/uploads/
+
+# Misc
+backend/.DS_Store
+backend/*.pem
+
+
+# ===========================
+# GENERAL
+# ===========================
+
+.DS_Store
+Thumbs.db
+*.pem
+*.tsbuildinfo
