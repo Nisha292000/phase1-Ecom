@@ -8,20 +8,21 @@ const { protectAdmin } = require('../middlewares/authMiddleware');
 // @access  Private/Admin
 router.post('/', protectAdmin, async (req, res) => {
   try {
-    const { image, images, folder = 'ecommerce/products' } = req.body;
+    const { image, images, video, folder = 'ecommerce/products', resourceType = 'auto' } = req.body;
 
-    if (image) {
-      const url = await uploadToCloudinary(image, folder);
+    const fileToUpload = video || image;
+    if (fileToUpload) {
+      const url = await uploadToCloudinary(fileToUpload, folder, resourceType);
       return res.json({ success: true, url });
     }
 
     if (Array.isArray(images) && images.length > 0) {
-      const uploadPromises = images.map((img) => uploadToCloudinary(img, folder));
+      const uploadPromises = images.map((img) => uploadToCloudinary(img, folder, 'image'));
       const urls = await Promise.all(uploadPromises);
       return res.json({ success: true, urls: urls.filter(Boolean) });
     }
 
-    return res.status(400).json({ success: false, message: 'No image data provided for upload' });
+    return res.status(400).json({ success: false, message: 'No file data provided for upload' });
   } catch (error) {
     console.error('Upload Error:', error);
     let errorMessage = error.message || 'Image upload failed';

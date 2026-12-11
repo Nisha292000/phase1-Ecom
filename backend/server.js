@@ -23,14 +23,19 @@ app.use(cors({
       ? process.env.CLIENT_URL.split(',').map((o) => o.trim())
       : ['http://localhost:3000'];
     if (
+      process.env.NODE_ENV !== 'production' ||
       configuredOrigins.includes('*') ||
       configuredOrigins.includes(origin) ||
-      origin.endsWith('.vercel.app') ||
-      origin.startsWith('http://localhost')
+      origin.startsWith('http://localhost') ||
+      origin.startsWith('http://127.0.0.1') ||
+      origin.startsWith('http://192.168.') ||
+      origin.startsWith('http://10.') ||
+      origin.startsWith('http://172.') ||
+      origin.endsWith('.vercel.app')
     ) {
       return callback(null, true);
     }
-    return callback(null, true);
+    return callback(null, false);
   },
   credentials: true,
 }));
@@ -56,14 +61,20 @@ const adminAuthRoutes = require('./routes/adminAuthRoutes');
 const bannerRoutes = require('./routes/bannerRoutes');
 const specialSectionRoutes = require('./routes/specialSectionRoutes');
 const uploadRoutes = require('./routes/uploadRoutes');
+const pageContentRoutes = require('./routes/pageContentRoutes');
+const contactRoutes = require('./routes/contactRoutes');
+const shoppableVideoRoutes = require('./routes/shoppableVideoRoutes');
 
 // Mount API routes
 app.use('/api/categories', categoryRoutes);
 app.use('/api/products', productRoutes);
 app.use('/api/settings', storeSettingsRoutes);
+app.use('/api/pages', pageContentRoutes);
+app.use('/api/contact', contactRoutes);
 app.use('/api/admin/auth', adminAuthRoutes);
 app.use('/api/banners', bannerRoutes);
 app.use('/api/special-sections', specialSectionRoutes);
+app.use('/api/videos', shoppableVideoRoutes);
 app.use('/api/upload', uploadRoutes);
 
 // Central Error Handlers

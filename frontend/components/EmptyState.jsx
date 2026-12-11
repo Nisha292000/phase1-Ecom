@@ -1,15 +1,32 @@
-'use client';
-
 import React from 'react';
 import Link from 'next/link';
-import { Package } from 'lucide-react';
+import {
+  Package,
+  Filter,
+  Search,
+  ShoppingBag,
+  Heart,
+  AlertCircle,
+  Info,
+} from 'lucide-react';
+
+const ICON_MAP = {
+  package: Package,
+  filter: Filter,
+  search: Search,
+  cart: ShoppingBag,
+  heart: Heart,
+  alert: AlertCircle,
+  info: Info,
+};
 
 /**
  * Common EmptyState component for 0 search results, empty categories,
  * or empty collections.
+ * Works seamlessly in both Server Components and Client Components.
  */
 export default function EmptyState({
-  icon: Icon = Package,
+  icon = 'package',
   title = 'No items found',
   description = 'There are currently no items available to display.',
   actionLabel,
@@ -18,15 +35,23 @@ export default function EmptyState({
   actionComponent,
   className = '',
 }) {
+  let RenderIcon = Package;
+
+  if (typeof icon === 'string' && ICON_MAP[icon.toLowerCase()]) {
+    RenderIcon = ICON_MAP[icon.toLowerCase()];
+  } else if (typeof icon === 'function' || (typeof icon === 'object' && icon !== null && !React.isValidElement(icon))) {
+    RenderIcon = icon;
+  }
+
   return (
     <div
       className={`text-center py-16 sm:py-20 bg-white rounded-3xl border border-slate-200 p-8 ${className}`}
     >
       <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-4 shadow-xs">
-        {React.isValidElement(Icon) ? (
-          Icon
+        {React.isValidElement(icon) ? (
+          icon
         ) : (
-          <Icon className="w-7 h-7 sm:w-8 sm:h-8" />
+          <RenderIcon className="w-7 h-7 sm:w-8 sm:h-8" />
         )}
       </div>
 

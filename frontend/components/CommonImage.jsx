@@ -18,6 +18,12 @@ export default function CommonImage({
   fallbackSrc,
   showSpinner = true,
   onClick,
+  fill = false,
+  sizes,
+  quality,
+  unoptimized,
+  placeholder,
+  blurDataURL,
   ...rest
 }) {
   const [loadedSrc, setLoadedSrc] = useState(null);
@@ -61,7 +67,7 @@ export default function CommonImage({
 
   return (
     <div
-      className={`relative overflow-hidden bg-slate-100/80 ${wrapperClassName}`}
+      className={`relative overflow-hidden bg-slate-100/80 ${fill ? 'w-full h-full' : ''} ${wrapperClassName}`}
       style={aspectRatio ? { aspectRatio } : undefined}
       onClick={onClick}
     >

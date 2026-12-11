@@ -14,7 +14,7 @@ const bannerSchema = new mongoose.Schema(
     },
     location: {
       type: String,
-      enum: ['top', 'middle', 'bottom'],
+      enum: ['top', 'middle', 'bottom', 'spotlight', 'spotlight-1', 'spotlight-2', 'mobile-hero'],
       default: 'top',
       required: true,
     },

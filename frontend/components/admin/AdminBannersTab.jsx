@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { PlusCircle, Pencil, Trash2, Save, X, ExternalLink, Calendar, Image as ImageIcon } from 'lucide-react';
 import { API_BASE_URL } from '@/lib/api';
 import ImageUploadField from './ImageUploadField';
@@ -149,6 +149,7 @@ export default function AdminBannersTab({
 
   const filteredBanners = localBanners.filter((b) => {
     if (filterLocation === 'all') return true;
+    if (filterLocation === 'spotlight-1') return b.location === 'spotlight-1' || b.location === 'spotlight';
     return b.location === filterLocation;
   });
 
@@ -195,7 +196,37 @@ export default function AdminBannersTab({
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            Bottom 60-40 ({banners.filter((b) => b.location === 'bottom').length})
+            Bottom / Pre-Catalog ({banners.filter((b) => b.location === 'bottom').length})
+          </button>
+          <button
+            onClick={() => setFilterLocation('spotlight-1')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              filterLocation === 'spotlight-1'
+                ? 'bg-[#0066FF] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            Spotlight 1 ({banners.filter((b) => b.location === 'spotlight-1' || b.location === 'spotlight').length})
+          </button>
+          <button
+            onClick={() => setFilterLocation('spotlight-2')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              filterLocation === 'spotlight-2'
+                ? 'bg-[#0066FF] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            Spotlight 2 - Interior ({banners.filter((b) => b.location === 'spotlight-2').length})
+          </button>
+          <button
+            onClick={() => setFilterLocation('mobile-hero')}
+            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+              filterLocation === 'mobile-hero'
+                ? 'bg-[#0066FF] text-white shadow-xs'
+                : 'text-slate-600 hover:bg-slate-100'
+            }`}
+          >
+            Mobile Hero ({banners.filter((b) => b.location === 'mobile-hero').length})
           </button>
         </div>
 
@@ -261,11 +292,34 @@ export default function AdminBannersTab({
               >
                 <option value="top">Top Banner (Hero Slider / Carousel)</option>
                 <option value="middle">Middle Banner (1 Large Left + 2 Stacked Right)</option>
-                <option value="bottom">Bottom Banner (60% - 40% Split)</option>
+                <option value="bottom">Pre-Catalog Promotional Banners (Before Explore Catalog - 2 Banners)</option>
+                <option value="spotlight-1">Spotlight 1 (Top Auto-Slider - After Latest Arrivals)</option>
+                <option value="spotlight-2">Spotlight 2 (Above Interior Luxury & Comfort Section)</option>
+                <option value="mobile-hero">Mobile Hero Slider (Only for Mobile Screen - Auto Slide)</option>
               </select>
               {form.location === 'middle' && (
                 <p className="text-[11px] text-blue-600 font-medium">
                   💡 <strong>Tip for Middle Banners:</strong> Order #1 = Large Banner (Left), Order #2 = Top-Right Banner, Order #3 = Bottom-Right Banner.
+                </p>
+              )}
+              {form.location === 'bottom' && (
+                <p className="text-[11px] text-emerald-600 font-medium">
+                  💡 <strong>Pre-Catalog Banners:</strong> Exactly 2 dynamic promotional banners displayed directly before &quot;Explore All Car Accessories&quot;.
+                </p>
+              )}
+              {(form.location === 'spotlight-1' || form.location === 'spotlight') && (
+                <p className="text-[11px] text-indigo-600 font-medium">
+                  💡 <strong>Spotlight 1 (Top Scroller):</strong> Displayed after Latest Arrivals. Displays 2 banners on mobile and auto-scrolls on laptop. Enter product URL (e.g. <code>/product/slug</code>) into Redirect URL.
+                </p>
+              )}
+              {form.location === 'spotlight-2' && (
+                <p className="text-[11px] text-amber-700 font-medium">
+                  💡 <strong>Spotlight 2 (Interior Luxury Scroller):</strong> Displayed directly above the &quot;Interior Luxury &amp; Comfort&quot; section. Upload square/portrait creative banners with product backlinks.
+                </p>
+              )}
+              {form.location === 'mobile-hero' && (
+                <p className="text-[11px] text-rose-600 font-medium">
+                  💡 <strong>Mobile Hero Slider:</strong> Auto-sliding hero banners shown strictly on mobile screens (without vehicle filter). Enter product or offer link in Redirect URL.
                 </p>
               )}
             </div>

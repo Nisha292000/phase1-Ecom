@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { capitalizeWords } = require('../utils/stringHelper');
 
 const specialSectionItemSchema = new mongoose.Schema(
   {
@@ -21,6 +22,7 @@ const specialSectionSchema = new mongoose.Schema(
       type: String,
       required: [true, 'Section title is required'],
       trim: true,
+      set: capitalizeWords,
     },
     slug: {
       type: String,
@@ -70,5 +72,12 @@ const specialSectionSchema = new mongoose.Schema(
 
 // Index for query optimization
 specialSectionSchema.index({ isActive: 1, displayOrder: 1 });
+
+specialSectionSchema.pre('save', function (next) {
+  if (this.title) {
+    this.title = capitalizeWords(this.title);
+  }
+  if (typeof next === 'function') next();
+});
 
 module.exports = mongoose.model('SpecialSection', specialSectionSchema);

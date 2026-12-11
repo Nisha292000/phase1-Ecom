@@ -1,6 +1,7 @@
 import './globals.css';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import ClientProviders from '../components/common/ClientProviders';
 import { fetchStoreSettings, fetchCategories } from '../lib/api';
 
 export const dynamic = 'force-dynamic';
@@ -17,7 +18,7 @@ export async function generateMetadata() {
       default: `${storeName} - ${tagline}`,
       template: `%s | ${storeName}`,
     },
-    description: settings?.footerAbout || 'Shop genuine products with unbeatable deals and direct WhatsApp ordering.',
+    description: settings?.footerAbout || 'Shop genuine products with unbeatable deals, fast delivery, and seamless online shopping.',
     icons: {
       icon: iconUrl,
       shortcut: iconUrl,
@@ -44,10 +45,12 @@ export default async function RootLayout({ children }) {
         <link rel="preconnect" href="https://images.unsplash.com" />
         <link rel="dns-prefetch" href="https://images.unsplash.com" />
       </head>
-      <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans selection:bg-blue-600 selection:text-white">
-        <Navbar settings={settings} categories={categories} />
-        <main className="flex-1">{children}</main>
-        <Footer settings={settings} />
+      <body className="min-h-full flex flex-col bg-white text-slate-900 font-sans selection:bg-[var(--theme-primary)] selection:text-white">
+        <ClientProviders settings={settings}>
+          <Navbar settings={settings} categories={categories} />
+          <main className="flex-1 pb-16 md:pb-0">{children}</main>
+          <Footer settings={settings} />
+        </ClientProviders>
       </body>
     </html>
   );

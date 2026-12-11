@@ -1,5 +1,6 @@
 const Banner = require('../models/Banner');
 const { deleteFromCloudinary } = require('../utils/cloudinary');
+const cache = require('../utils/cache');
 
 // @desc    Get active date-valid banners for public storefront
 // @route   GET /api/banners
@@ -7,6 +8,12 @@ const { deleteFromCloudinary } = require('../utils/cloudinary');
 const getActiveBanners = async (req, res) => {
   try {
     const { location } = req.query;
+    const cacheKey = `banners_active_${location || 'all'}`;
+    const cachedBanners = cache.get(cacheKey);
+    if (cachedBanners) {
+      return res.json(cachedBanners);
+    }
+
     const now = new Date();
 
     const query = {
@@ -21,17 +28,20 @@ const getActiveBanners = async (req, res) => {
       ],
     };
 
-    if (location && ['top', 'middle', 'bottom'].includes(location)) {
+    if (location && ['top', 'middle', 'bottom', 'spotlight', 'spotlight-1', 'spotlight-2', 'mobile-hero'].includes(location)) {
       query.location = location;
     }
 
     const banners = await Banner.find(query).sort({ displayOrder: 1, createdAt: -1 });
 
-    res.json({
+    const responsePayload = {
       success: true,
       count: banners.length,
       data: banners,
-    });
+    };
+
+    cache.set(cacheKey, responsePayload, 300);
+    res.json(responsePayload);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -75,6 +85,9 @@ const createBanner = async (req, res) => {
       isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
 
+    // Instantly invalidate banners cache so UI updates immediately
+    cache.clearPrefix('banners_');
+
     res.status(201).json({
       success: true,
       data: banner,
@@ -109,6 +122,9 @@ const updateBanner = async (req, res) => {
 
     const updated = await banner.save();
 
+    // Instantly invalidate banners cache so UI updates immediately
+    cache.clearPrefix('banners_');
+
     // If banner image was changed and old image exists, delete old image from Cloudinary
     if (image !== undefined && oldImage && oldImage !== image) {
       deleteFromCloudinary(oldImage).catch((err) =>
@@ -138,6 +154,9 @@ const deleteBanner = async (req, res) => {
 
     const oldImage = banner.image;
     await banner.deleteOne();
+
+    // Instantly invalidate banners cache
+    cache.clearPrefix('banners_');
 
     if (oldImage) {
       deleteFromCloudinary(oldImage).catch((err) =>

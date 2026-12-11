@@ -1,10 +1,11 @@
 const jwt = require('jsonwebtoken');
 const Admin = require('../models/Admin');
+const { getJwtSecret } = require('../middlewares/authMiddleware');
 
 const generateToken = (id) => {
   return jwt.sign(
     { id },
-    process.env.JWT_SECRET || 'supersecretjwtkey_replace_in_production',
+    getJwtSecret(),
     { expiresIn: '30d' }
   );
 };

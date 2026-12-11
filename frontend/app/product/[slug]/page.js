@@ -8,7 +8,8 @@ export const revalidate = 0;
 
 export async function generateMetadata({ params }) {
   const resolvedParams = await params;
-  const product = await fetchProductBySlug(resolvedParams.slug);
+  const slug = resolvedParams?.slug ? decodeURIComponent(resolvedParams.slug) : '';
+  const product = await fetchProductBySlug(slug);
 
   if (!product) {
     return { title: 'Product Not Found' };
@@ -22,8 +23,9 @@ export async function generateMetadata({ params }) {
 
 export default async function ProductDetailPage({ params }) {
   const resolvedParams = await params;
+  const slug = resolvedParams?.slug ? decodeURIComponent(resolvedParams.slug) : '';
   const [product, settings] = await Promise.all([
-    fetchProductBySlug(resolvedParams.slug),
+    fetchProductBySlug(slug),
     fetchStoreSettings(),
   ]);
 

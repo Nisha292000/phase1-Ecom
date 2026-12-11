@@ -15,7 +15,7 @@ export default function PolicyPageLayout({
   children,
 }) {
   return (
-    <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-12 space-y-8 sm:space-y-10">
+    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-5">
       {/* Breadcrumb Navigation */}
       <Breadcrumb
         items={[
@@ -25,20 +25,20 @@ export default function PolicyPageLayout({
       />
 
       {/* Page Header */}
-      <div className="border-b border-slate-200 pb-6 sm:pb-8">
+      <div className="border-b border-slate-200 pb-3 sm:pb-4">
         {badgeText && (
-          <Badge variant="brand" size="md" className="mb-3 font-bold">
+          <Badge variant="brand" size="md" className="mb-2 font-bold">
             {BadgeIcon && <BadgeIcon className="w-3.5 h-3.5" />}
             <span>{badgeText}</span>
           </Badge>
         )}
 
-        <h1 className="text-2xl sm:text-3xl md:text-4xl font-black text-slate-900 tracking-tight">
+        <h1 className="text-lg sm:text-xl md:text-2xl font-bold text-[#0B1528] tracking-tight">
           {title}
         </h1>
 
         {subtitle && (
-          <p className="text-xs sm:text-sm text-slate-500 mt-2">
+          <p className="text-xs sm:text-sm text-slate-500 mt-1">
             {subtitle}
           </p>
         )}
@@ -46,11 +46,11 @@ export default function PolicyPageLayout({
 
       {/* Dynamic Admin-Managed Content OR Default Structured Sections */}
       {customContent?.trim() ? (
-        <div className="bg-white p-6 sm:p-8 rounded-3xl border border-slate-200 text-sm text-slate-700 leading-relaxed whitespace-pre-line space-y-4 shadow-xs">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-slate-200 text-xs sm:text-sm text-slate-700 leading-relaxed whitespace-pre-line space-y-3 shadow-xs">
           {customContent}
         </div>
       ) : (
-        <div className="space-y-6 sm:space-y-8 text-sm text-slate-700 leading-relaxed">
+        <div className="space-y-4 sm:space-y-5 text-xs sm:text-sm text-slate-700 leading-relaxed">
           {children}
         </div>
       )}

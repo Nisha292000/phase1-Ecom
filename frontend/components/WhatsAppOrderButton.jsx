@@ -61,11 +61,12 @@ export default function WhatsAppOrderButton({
   return (
     <button
       onClick={handleWhatsAppClick}
-      className={`inline-flex items-center justify-center gap-2 px-3 sm:px-6 py-3.5 rounded-xl font-bold text-white shadow-lg shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer ${className}`}
+      className={`inline-flex items-center justify-center gap-1.5 sm:gap-2 px-2.5 sm:px-6 py-2.5 sm:py-3.5 rounded-xl font-bold text-white shadow-md shadow-emerald-500/20 active:scale-95 transition-all cursor-pointer ${className}`}
       style={{ backgroundColor: 'var(--theme-whatsapp)' }}
     >
-      <MessageCircle className="w-5 h-5 shrink-0" />
-      <span className="truncate">Order via WhatsApp</span>
+      <MessageCircle className="w-4 h-4 sm:w-5 sm:h-5 shrink-0" />
+      <span className="truncate sm:hidden">WhatsApp</span>
+      <span className="truncate hidden sm:inline">Order via WhatsApp</span>
     </button>
   );
 }

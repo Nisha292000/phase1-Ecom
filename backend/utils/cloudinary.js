@@ -21,7 +21,7 @@ const getPublicIdFromUrl = (url) => {
  * Upload image (Base64 data URL) to Cloudinary
  * Returns the secure WebP URL
  */
-const uploadToCloudinary = async (fileData, folder = 'ecommerce/products') => {
+const uploadToCloudinary = async (fileData, folder = 'ecommerce/products', resourceType = 'auto') => {
   if (!fileData) return null;
   
   // If already a web URL, return as is
@@ -29,19 +29,19 @@ const uploadToCloudinary = async (fileData, folder = 'ecommerce/products') => {
     return fileData;
   }
 
+  const options = {
+    folder,
+    resource_type: resourceType,
+  };
+  if (resourceType === 'image') {
+    options.format = 'webp';
+  }
+
   let result;
   if (process.env.CLOUDINARY_UPLOAD_PRESET) {
-    result = await cloudinary.uploader.unsigned_upload(fileData, process.env.CLOUDINARY_UPLOAD_PRESET, {
-      folder,
-      resource_type: 'image',
-      format: 'webp',
-    });
+    result = await cloudinary.uploader.unsigned_upload(fileData, process.env.CLOUDINARY_UPLOAD_PRESET, options);
   } else {
-    result = await cloudinary.uploader.upload(fileData, {
-      folder,
-      resource_type: 'image',
-      format: 'webp',
-    });
+    result = await cloudinary.uploader.upload(fileData, options);
   }
 
   return result.secure_url;

@@ -1,4 +1,6 @@
 const SpecialSection = require('../models/SpecialSection');
+const cache = require('../utils/cache');
+const { capitalizeWords } = require('../utils/stringHelper');
 
 // Helper to slugify
 const slugify = (text) =>
@@ -15,6 +17,12 @@ const slugify = (text) =>
 // @access  Public
 const getActiveSpecialSections = async (req, res) => {
   try {
+    const cacheKey = 'sections_active';
+    const cachedSections = cache.get(cacheKey);
+    if (cachedSections) {
+      return res.json(cachedSections);
+    }
+
     const now = new Date();
 
     const sections = await SpecialSection.find({
@@ -31,16 +39,16 @@ const getActiveSpecialSections = async (req, res) => {
       .sort({ displayOrder: 1, createdAt: -1 })
       .populate({
         path: 'items.product',
-        select: 'title slug brand images basePrice originalPrice discountPercentage isFeatured isActive tags category',
+        select: 'title slug brand images basePrice originalPrice discountPercentage isFeatured isActive isDeleted tags category attributes variants colorImages defaultColor colorPriority shortDescription minOrderQuantity',
         populate: { path: 'category', select: 'name slug' },
       });
 
-    // Format items: remove broken/inactive products, sort by sequence, and slice for homepage
+    // Format items: remove broken/inactive/deleted products, sort by sequence, and slice for homepage
     const formatted = sections.map((sec) => {
       const obj = sec.toObject();
-      // Keep only valid populated products
+      // Keep only valid populated products that are active and not deleted
       const validItems = (obj.items || [])
-        .filter((item) => item.product && item.product._id && item.product.isActive !== false)
+        .filter((item) => item.product && item.product._id && item.product.isActive !== false && item.product.isDeleted !== true)
         .sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
 
       const maxLimit = obj.maxProductsOnHome || 6;
@@ -54,11 +62,14 @@ const getActiveSpecialSections = async (req, res) => {
       };
     });
 
-    res.json({
+    const responsePayload = {
       success: true,
       count: formatted.length,
       data: formatted,
-    });
+    };
+
+    cache.set(cacheKey, responsePayload, 300);
+    res.json(responsePayload);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -70,6 +81,12 @@ const getActiveSpecialSections = async (req, res) => {
 const getSpecialSectionBySlug = async (req, res) => {
   try {
     const { slug } = req.params;
+    const cacheKey = `section_slug_${slug.toLowerCase()}`;
+    const cachedSection = cache.get(cacheKey);
+    if (cachedSection) {
+      return res.json(cachedSection);
+    }
+
     const now = new Date();
 
     const section = await SpecialSection.findOne({
@@ -85,7 +102,7 @@ const getSpecialSectionBySlug = async (req, res) => {
       ],
     }).populate({
       path: 'items.product',
-      select: 'title slug brand images basePrice originalPrice discountPercentage isFeatured isActive tags attributes variants category shortDescription',
+      select: 'title slug brand images basePrice originalPrice discountPercentage isFeatured isActive isDeleted tags category attributes variants colorImages defaultColor colorPriority shortDescription minOrderQuantity',
       populate: { path: 'category', select: 'name slug' },
     });
 
@@ -98,14 +115,17 @@ const getSpecialSectionBySlug = async (req, res) => {
       .filter((item) => item.product && item.product._id && item.product.isActive !== false)
       .sort((a, b) => (a.sequence || 0) - (b.sequence || 0));
 
-    res.json({
+    const responsePayload = {
       success: true,
       data: {
         ...obj,
         items: validItems, // Returns all products
         totalProducts: validItems.length,
       },
-    });
+    };
+
+    cache.set(cacheKey, responsePayload, 300);
+    res.json(responsePayload);
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
   }
@@ -160,7 +180,7 @@ const createSpecialSection = async (req, res) => {
     }
 
     const section = await SpecialSection.create({
-      title,
+      title: capitalizeWords(title),
       slug: sectionSlug,
       subtitle: subtitle || '',
       badgeText: badgeText || "Today's Best Deals",
@@ -171,6 +191,10 @@ const createSpecialSection = async (req, res) => {
       displayOrder: displayOrder !== undefined ? Number(displayOrder) : 0,
       isActive: isActive !== undefined ? Boolean(isActive) : true,
     });
+
+    // Instantly invalidate sections cache so UI updates immediately
+    cache.clearPrefix('sections_');
+    cache.clearPrefix('section_');
 
     res.status(201).json({
       success: true,
@@ -205,7 +229,7 @@ const updateSpecialSection = async (req, res) => {
       isActive,
     } = req.body;
 
-    if (title !== undefined) section.title = title;
+    if (title !== undefined) section.title = capitalizeWords(title);
     if (slug !== undefined) section.slug = slugify(slug);
     if (subtitle !== undefined) section.subtitle = subtitle;
     if (badgeText !== undefined) section.badgeText = badgeText;
@@ -217,6 +241,10 @@ const updateSpecialSection = async (req, res) => {
     if (isActive !== undefined) section.isActive = Boolean(isActive);
 
     const updated = await section.save();
+
+    // Instantly invalidate sections cache so UI updates immediately
+    cache.clearPrefix('sections_');
+    cache.clearPrefix('section_');
 
     res.json({
       success: true,
@@ -239,6 +267,10 @@ const deleteSpecialSection = async (req, res) => {
     }
 
     await section.deleteOne();
+
+    // Instantly invalidate sections cache
+    cache.clearPrefix('sections_');
+    cache.clearPrefix('section_');
 
     res.json({
       success: true,

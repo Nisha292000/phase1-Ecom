@@ -6,6 +6,7 @@ const StoreSettings = require('./models/StoreSettings');
 const Admin = require('./models/Admin');
 const Banner = require('./models/Banner');
 const SpecialSection = require('./models/SpecialSection');
+const PageContent = require('./models/PageContent');
 const connectDB = require('./config/db');
 
 dotenv.config();
@@ -21,6 +22,7 @@ const seedData = async () => {
     await StoreSettings.deleteMany();
     await Banner.deleteMany();
     await SpecialSection.deleteMany();
+    await PageContent.deleteMany();
 
     console.log('🧹 Old data wiped clean.');
 
@@ -32,7 +34,7 @@ const seedData = async () => {
     });
     console.log(`✅ Default Admin Seeded: ${admin.email} (Password: Admin@12345)`);
 
-    // 2. Create Store Settings with Top Bar & 5 USP Items (Matching DeopersIndia Design)
+    // 2. Create Store Settings with Shipping Rules
     const settings = await StoreSettings.create({
       storeName: 'DeopersIndia',
       storeLogo: '',
@@ -61,11 +63,78 @@ const seedData = async () => {
         twitter: 'https://x.com',
         linkedin: 'https://linkedin.com',
       },
-      privacyPolicyContent: `<h2>1. Introduction</h2><p>Welcome to DeopersIndia. We respect your privacy and are committed to protecting your personal data.</p><h2>2. What We Collect</h2><p>When you place an order via WhatsApp or phone, we collect your name, phone number, and delivery address to fulfill your delivery.</p><h2>3. Data Security</h2><p>We do not sell, rent, or trade your personal information to third parties.</p>`,
-      termsAndConditionsContent: `<h2>1. Agreement to Terms</h2><p>By accessing our catalog and initiating orders through WhatsApp or telephone, you agree to these Terms and Conditions.</p><h2>2. Catalog Pricing & Availability</h2><p>All prices listed on the platform are in Indian Rupees (INR). Stock availability is confirmed in real-time over WhatsApp.</p><h2>3. Return & Refund Policy</h2><p>Items in original condition are eligible for return or replacement within 7 business days of delivery.</p>`,
-      storeMode: 'whatsapp',
+      shippingMode: 'threshold',
+      flatShippingRate: 60,
+      percentageShippingRate: 5,
+      freeShippingThreshold: 999,
+      codEnabled: true,
+      returnWindowDays: 7,
+      storeMode: 'retail',
     });
-    console.log('✅ Store Settings Seeded');
+    console.log('✅ Store Settings with Shipping Rules Seeded');
+
+    // 3. Create Default PageContent Documents (Terms, Privacy Policy, About Us)
+    await PageContent.insertMany([
+      {
+        slug: 'terms-and-conditions',
+        title: 'Terms & Conditions',
+        subtitle: 'Official purchase and ordering guidelines for DeopersIndia',
+        badgeText: 'Transparent Buying Terms',
+        content: `1. Acceptance of Terms
+By browsing our catalog or placing an order, you agree to be bound by these Terms and Conditions.
+
+2. Product Information & Pricing
+We strive to display exact colors, dimensions, and specifications across all product categories. All prices are listed in Indian Rupees (INR) and include applicable taxes.
+
+3. Direct Wholesale Enquiry & Ordering
+You can enquire or place wholesale orders directly via our official WhatsApp or Helpline number listed on each product page. Our team confirms availability, bulk pricing, and dispatch timelines directly with you.
+
+4. 7-Day Exchange & Replacement
+Items in original, unused condition with all tags intact are eligible for exchange or replacement within 7 business days of delivery.
+
+5. Customer Support
+For any questions regarding your orders or these terms, please contact our official helpline or support email.`,
+        isActive: true,
+      },
+      {
+        slug: 'privacy-policy',
+        title: 'Privacy Policy',
+        subtitle: 'How we protect your personal information and orders',
+        badgeText: 'Customer Data Protection',
+        content: `1. Information We Collect
+We collect personal information necessary to process and dispatch your orders, including your full name, delivery address, phone number, and email.
+
+2. How We Use Your Data
+Your information is strictly used for order fulfillment, dispatch updates, invoice generation, and customer support communications.
+
+3. Zero Third-Party Selling
+We respect your privacy: We never sell, rent, or trade your personal data to third-party marketing companies.
+
+4. Payment & Order Security
+We use industry-standard security protocols to keep your account details and order records completely safe.`,
+        isActive: true,
+      },
+      {
+        slug: 'about-us',
+        title: 'About DeopersIndia',
+        subtitle: 'Our journey, mission, and commitment to delivering the best value',
+        badgeText: 'Our Story & Mission',
+        content: `Welcome to DeopersIndia — your trusted destination for genuine products at unbeatable direct prices.
+
+Our Mission:
+Founded with a vision to make quality lifestyle, fashion, electronics, and daily essentials accessible to everyone across India, we connect you directly with top manufacturing sources.
+
+Why Shop With Us:
+• 100% Genuine Quality Checked Products
+• Pan-India Fast Courier & Transport Dispatch
+• Direct WhatsApp & Call Wholesale Support
+• Dedicated Customer Support
+
+Thank you for choosing DeopersIndia. Happy shopping!`,
+        isActive: true,
+      },
+    ]);
+    console.log('✅ Default Legal & Informational Pages Seeded (Terms, Privacy Policy, About Us)');
 
     // 3. Create Categories (Matching screenshot icons & names)
     const categories = await Category.insertMany([

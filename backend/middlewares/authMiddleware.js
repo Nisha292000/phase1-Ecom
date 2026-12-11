@@ -1,7 +1,18 @@
 const jwt = require('jsonwebtoken');
 const mongoose = require('mongoose');
 const Admin = require('../models/Admin');
+const MESSAGES = require('../constants/messages');
 
+const getJwtSecret = () => {
+  if (!process.env.JWT_SECRET && process.env.NODE_ENV === 'production') {
+    throw new Error('FATAL: JWT_SECRET environment variable is missing in production!');
+  }
+  return process.env.JWT_SECRET || 'dev_jwt_secret_key_only_for_local_debugging_3948';
+};
+
+/**
+ * Protect routes for Admin users
+ */
 const protectAdmin = async (req, res, next) => {
   let token;
 
@@ -11,7 +22,7 @@ const protectAdmin = async (req, res, next) => {
   ) {
     try {
       token = req.headers.authorization.split(' ')[1];
-      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'supersecretjwtkey_replace_in_production');
+      const decoded = jwt.verify(token, getJwtSecret());
 
       let admin = null;
       if (decoded && decoded.id && mongoose.Types.ObjectId.isValid(decoded.id)) {
@@ -19,25 +30,55 @@ const protectAdmin = async (req, res, next) => {
       }
 
       if (!admin) {
-        // If DB was re-seeded and _id changed, fallback to existing active admin
-        admin = await Admin.findOne().select('-password');
-      }
-
-      if (!admin) {
-        return res.status(401).json({ success: false, message: 'Admin account not found' });
+        return res.status(401).json({
+          success: false,
+          message: 'Admin account not found or deactivated',
+        });
       }
 
       req.admin = admin;
-      next();
+      return next();
     } catch (error) {
-      console.error('Auth verification error:', error.message);
-      return res.status(401).json({ success: false, message: 'Invalid or expired authentication token' });
+      console.error('Admin auth verification error:', error.message);
+      return res.status(401).json({
+        success: false,
+        message: 'Invalid or expired admin authentication token',
+      });
     }
   }
 
   if (!token) {
-    return res.status(401).json({ success: false, message: 'Access denied. Please log in as Admin' });
+    return res.status(401).json({
+      success: false,
+      message: 'Access denied. Please log in as Admin',
+    });
   }
 };
 
-module.exports = { protectAdmin };
+/**
+ * Optional helper to check if incoming request has verified Admin token
+ */
+const checkIsAdmin = async (req) => {
+  try {
+    if (
+      req.headers.authorization &&
+      req.headers.authorization.startsWith('Bearer')
+    ) {
+      const token = req.headers.authorization.split(' ')[1];
+      const decoded = jwt.verify(token, getJwtSecret());
+      if (decoded && decoded.id && mongoose.Types.ObjectId.isValid(decoded.id)) {
+        const admin = await Admin.findById(decoded.id).select('-password');
+        if (admin) return true;
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+};
+
+module.exports = {
+  getJwtSecret,
+  protectAdmin,
+  checkIsAdmin,
+};

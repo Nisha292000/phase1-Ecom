@@ -20,10 +20,11 @@ export default function Badge({
     neutral: 'bg-slate-100 text-slate-700 font-medium border border-slate-200',
   };
 
+  const hasCustomPy = /\bpy-/.test(className);
   const sizeClasses = {
-    xs: 'text-[10px] px-1.5 py-0.5 rounded-md',
-    sm: 'text-xs px-2 py-0.5 rounded-lg',
-    md: 'text-xs sm:text-sm px-2.5 py-1 rounded-xl',
+    xs: `text-[10px] px-1.5 ${hasCustomPy ? '' : 'py-0.5'} rounded-md`,
+    sm: `text-xs px-2 ${hasCustomPy ? '' : 'py-0.5'} rounded-lg`,
+    md: `text-xs sm:text-sm px-2.5 ${hasCustomPy ? '' : 'py-1'} rounded-xl`,
   };
 
   const selectedVariant = variantClasses[variant] || variantClasses.neutral;

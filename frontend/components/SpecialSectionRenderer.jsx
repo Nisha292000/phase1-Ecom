@@ -1,18 +1,24 @@
 'use client';
 
 import React from 'react';
-import Link from 'next/link';
-import { Flame, ArrowRight } from 'lucide-react';
 import ProductCard from './ProductCard';
 import SectionHeader from './SectionHeader';
 import Container from './Container';
+import {
+  SectionIconGraphic,
+  getSectionIconTheme,
+  hasSectionIcon,
+} from './SectionIcon';
 
 export default function SpecialSectionRenderer({ section, settings }) {
   if (!section || !section.items || section.items.length === 0) {
     return null;
   }
 
-  const whatsappNum = settings?.whatsappNumber || '919876543210';
+  const globalIcon = settings?.sectionIcon || '';
+  const globalIconColor = settings?.sectionIconColor || 'rose';
+  const showIcon = hasSectionIcon(globalIcon);
+  const iconTheme = getSectionIconTheme(globalIconColor);
 
   return (
     <Container as="section" className="mt-4 sm:mt-5" aria-label={section.title}>
@@ -20,8 +26,16 @@ export default function SpecialSectionRenderer({ section, settings }) {
       <SectionHeader
         title={section.title}
         subtitle={section.subtitle}
-        icon={<Flame className="w-4 h-4 sm:w-5 sm:h-5 fill-rose-500 text-rose-500" />}
-        iconBg="bg-rose-50 text-rose-600"
+        icon={
+          showIcon ? (
+            <SectionIconGraphic
+              icon={globalIcon}
+              iconColor={globalIconColor}
+              size="md"
+            />
+          ) : null
+        }
+        iconBg={iconTheme.wrapperClass}
         viewAllHref={`/section/${section.slug}`}
       />
 
@@ -35,7 +49,6 @@ export default function SpecialSectionRenderer({ section, settings }) {
             <ProductCard
               key={product._id || index}
               product={product}
-              whatsappNumber={whatsappNum}
             />
           );
         })}

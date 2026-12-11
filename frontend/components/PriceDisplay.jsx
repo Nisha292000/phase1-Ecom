@@ -27,14 +27,14 @@ export default function PriceDisplay({
     },
     'card-blue': {
       container: 'items-baseline gap-1 sm:gap-1.5',
-      price: 'text-xs sm:text-sm md:text-base font-bold text-[#0066FF]',
+      price: 'text-xs sm:text-sm md:text-base font-bold text-[var(--theme-primary)]',
       original: 'text-[10px] sm:text-xs text-slate-400 line-through font-normal',
       originalFirst: true,
     },
     pdp: {
-      container: 'items-baseline gap-3',
-      price: 'text-2xl sm:text-3xl font-black text-slate-900',
-      original: 'text-sm text-slate-400 line-through',
+      container: 'items-center gap-1.5 sm:gap-2',
+      price: 'text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight',
+      original: 'text-xs sm:text-sm text-slate-400 line-through',
     },
     sm: {
       container: 'items-baseline gap-1',
@@ -83,14 +83,14 @@ export default function PriceDisplay({
       )}
 
       {hasDiscount && showSavings && (
-        <Badge variant="success" size="sm" className="bg-emerald-100 text-emerald-800">
-          Save ₹{savings.toLocaleString('en-IN')}
+        <Badge variant="success" size="xs" className="bg-emerald-100 text-emerald-800 font-bold text-[10px] sm:text-[11px] px-1.5 sm:px-2 py-0.5 whitespace-nowrap">
+          Save ₹{savings.toLocaleString('en-IN')} ({discountPercent}% OFF)
         </Badge>
       )}
 
-      {hasDiscount && showDiscountPercent && (
-        <Badge variant="discount" size="xs">
-          -{discountPercent}%
+      {hasDiscount && showDiscountPercent && !showSavings && (
+        <Badge variant="discount" size="xs" className="font-bold">
+          {discountPercent}% OFF
         </Badge>
       )}
     </div>

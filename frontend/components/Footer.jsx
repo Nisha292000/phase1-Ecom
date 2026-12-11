@@ -5,7 +5,6 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
   Phone,
-  MessageCircle,
   Mail,
   MapPin,
   ShieldCheck,
@@ -22,9 +21,7 @@ export default function Footer({ settings }) {
     return null;
   }
 
-  const storeName = settings?.storeName || 'DeopersIndia';
-  const whatsappNum = settings?.whatsappNumber || '919876543210';
-  const cleanPhone = whatsappNum.replace(/[^0-9]/g, '');
+  const storeName = settings?.storeName || 'DriveHub';
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -36,10 +33,10 @@ export default function Footer({ settings }) {
   };
 
   return (
-    <footer className="bg-[#0B1528] text-slate-300 mt-4 sm:mt-6 border-t border-slate-800">
+    <footer className="hidden md:block bg-[var(--theme-secondary)] text-slate-300 mt-4 sm:mt-6 border-t border-slate-800">
       {/* Main Footer Links */}
-      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-6">
+      <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-5 lg:gap-6">
           {/* 1. Brand Column */}
           <div className="lg:col-span-1 space-y-4">
             <Link href="/" className="flex items-center gap-2.5 group">
@@ -54,35 +51,30 @@ export default function Footer({ settings }) {
                   />
                 </div>
               ) : (
-                <div className="flex items-center gap-2">
-                  <div className="w-9 h-9 rounded-xl bg-[#0066FF] text-white flex items-center justify-center font-extrabold text-lg tracking-tighter">
-                    DI
-                  </div>
-                  <div className="flex flex-col">
-                    <span className="font-extrabold text-lg tracking-tight text-white leading-tight">
-                      {storeName}
-                    </span>
-                    <span className="text-[10px] text-slate-400 font-medium">
-                      {settings?.storeTagline || 'Shop Smart • Live Better'}
-                    </span>
-                  </div>
+                <div className="flex flex-col">
+                  <span className="font-black text-2xl tracking-tight text-white leading-none">
+                    DRIVE<span className="text-[var(--theme-primary)]">HUB</span>
+                  </span>
+                  <span className="text-[9px] font-black tracking-widest text-slate-400 uppercase mt-0.5">
+                    {settings?.storeTagline || 'CAR ACCESSORIES & SHOWROOM'}
+                  </span>
                 </div>
               )}
             </Link>
 
             <p className="text-xs text-slate-400 leading-relaxed">
               {settings?.footerAbout ||
-                'Your one-stop destination for the best products at the best prices. Shop with confidence and enjoy a seamless experience.'}
+                'Your premium destination for genuine car accessories, interior upgrades, smart electronics and detailing essentials.'}
             </p>
 
-            {/* Social Icons (Crisp SVGs) */}
+            {/* Social Icons */}
             <div className="flex items-center gap-2 pt-2">
               {/* Facebook */}
               <a
                 href={settings?.socialLinks?.facebook || 'https://facebook.com'}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[#0066FF] hover:text-white text-slate-400 flex items-center justify-center transition-all"
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[var(--theme-primary)] hover:text-white text-slate-400 flex items-center justify-center transition-all"
                 aria-label="Facebook"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -95,7 +87,7 @@ export default function Footer({ settings }) {
                 href={settings?.socialLinks?.instagram || 'https://instagram.com'}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[#0066FF] hover:text-white text-slate-400 flex items-center justify-center transition-all"
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[var(--theme-primary)] hover:text-white text-slate-400 flex items-center justify-center transition-all"
                 aria-label="Instagram"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -108,7 +100,7 @@ export default function Footer({ settings }) {
                 href={settings?.socialLinks?.youtube || 'https://youtube.com'}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[#0066FF] hover:text-white text-slate-400 flex items-center justify-center transition-all"
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[var(--theme-primary)] hover:text-white text-slate-400 flex items-center justify-center transition-all"
                 aria-label="YouTube"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
@@ -121,24 +113,11 @@ export default function Footer({ settings }) {
                 href={settings?.socialLinks?.twitter || 'https://x.com'}
                 target="_blank"
                 rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[#0066FF] hover:text-white text-slate-400 flex items-center justify-center transition-all"
+                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[var(--theme-primary)] hover:text-white text-slate-400 flex items-center justify-center transition-all"
                 aria-label="Twitter / X"
               >
                 <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
                   <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-
-              {/* LinkedIn */}
-              <a
-                href={settings?.socialLinks?.linkedin || 'https://linkedin.com'}
-                target="_blank"
-                rel="noreferrer"
-                className="w-8 h-8 rounded-full bg-slate-800 hover:bg-[#0066FF] hover:text-white text-slate-400 flex items-center justify-center transition-all"
-                aria-label="LinkedIn"
-              >
-                <svg className="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24">
-                  <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
                 </svg>
               </a>
             </div>
@@ -155,69 +134,84 @@ export default function Footer({ settings }) {
               </li>
               <li>
                 <Link href="/products" className="text-slate-400 hover:text-white transition-colors">
-                  All Products
+                  All Accessories
                 </Link>
               </li>
               <li>
-                <Link href="/section/todays-best-deals" className="text-slate-400 hover:text-white transition-colors">
+                <Link href="/products?featured=true" className="text-slate-400 hover:text-white transition-colors">
                   Today's Best Deals
                 </Link>
               </li>
               <li>
-                <a
-                  href={`https://wa.me/${cleanPhone}?text=Hello!%20I%20have%20an%20enquiry.`}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="text-slate-400 hover:text-white transition-colors"
-                >
-                  Contact Support
-                </a>
+                <Link href="/about" className="text-slate-400 hover:text-white transition-colors">
+                  About Us
+                </Link>
+              </li>
+              <li>
+                <Link href="/contact" className="text-slate-400 hover:text-white transition-colors">
+                  Contact Us
+                </Link>
               </li>
             </ul>
           </div>
 
-          {/* 3. Categories */}
+          {/* 3. Car Accessories Categories */}
           <div className="space-y-3">
             <h4 className="text-white text-sm font-bold tracking-tight">Categories</h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <Link href="/products?category=mobiles" className="text-slate-400 hover:text-white transition-colors">
-                  Mobiles
+                <Link href="/products?category=interior-accessories" className="text-slate-400 hover:text-white transition-colors">
+                  Interior Accessories
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=laptops" className="text-slate-400 hover:text-white transition-colors">
-                  Laptops
+                <Link href="/products?category=exterior-accessories" className="text-slate-400 hover:text-white transition-colors">
+                  Exterior Accessories
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=electronics" className="text-slate-400 hover:text-white transition-colors">
-                  Electronics
+                <Link href="/products?category=car-electronics-gadgets" className="text-slate-400 hover:text-white transition-colors">
+                  Car Electronics & Gadgets
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=home-kitchen" className="text-slate-400 hover:text-white transition-colors">
-                  Home & Kitchen
+                <Link href="/products?category=lights-lighting" className="text-slate-400 hover:text-white transition-colors">
+                  Lights & Lighting
                 </Link>
               </li>
               <li>
-                <Link href="/products?category=fashion" className="text-slate-400 hover:text-white transition-colors">
-                  Fashion
+                <Link href="/products?category=car-care-cleaning" className="text-slate-400 hover:text-white transition-colors">
+                  Car Care & Detailing
+                </Link>
+              </li>
+              <li>
+                <Link href="/products?category=safety-emergency" className="text-slate-400 hover:text-white transition-colors">
+                  Safety & Emergency
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* 4. Customer Care (Includes Privacy Policy & Terms and Conditions) */}
+          {/* 4. Customer Care */}
           <div className="space-y-3">
             <h4 className="text-white text-sm font-bold tracking-tight">Customer Care</h4>
             <ul className="space-y-2 text-xs">
               <li>
-                <a
-                  href={`tel:${settings?.helplinePhone || '+919876543210'}`}
-                  className="text-slate-400 hover:text-white transition-colors"
+                <Link
+                  href="/contact"
+                  className="text-slate-400 hover:text-white transition-colors flex items-center gap-1.5 font-medium"
                 >
-                  Help Center: {settings?.helplinePhone || '+919876543210'}
+                  <Mail className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+                  <span>Contact Us & Inquiries</span>
+                </Link>
+              </li>
+              <li>
+                <a
+                  href={`tel:${settings?.helplinePhone || '+91 12345 67890'}`}
+                  className="text-slate-400 hover:text-white transition-colors flex items-center gap-1.5"
+                >
+                  <Phone className="w-3.5 h-3.5 text-[var(--theme-primary)]" />
+                  <span>Help Center: {settings?.helplinePhone || '+91 12345 67890'}</span>
                 </a>
               </li>
               <li>
@@ -227,19 +221,19 @@ export default function Footer({ settings }) {
                 <span className="text-slate-400">Doorstep Express Delivery</span>
               </li>
               <li>
-                <Link href="/privacy-policy" className="text-slate-400 hover:text-[#0066FF] transition-colors">
+                <Link href="/privacy-policy" className="text-slate-400 hover:text-[var(--theme-primary)] transition-colors">
                   Privacy Policy
                 </Link>
               </li>
               <li>
-                <Link href="/terms-and-conditions" className="text-slate-400 hover:text-[#0066FF] transition-colors">
+                <Link href="/terms-and-conditions" className="text-slate-400 hover:text-[var(--theme-primary)] transition-colors">
                   Terms & Conditions
                 </Link>
               </li>
             </ul>
           </div>
 
-          {/* 5. Newsletter Subscription Box (Matching Screenshot) */}
+          {/* 5. Newsletter Subscription Box */}
           <div className="lg:col-span-1 space-y-3">
             <h4 className="text-white text-sm font-bold tracking-tight">Subscribe to Our Newsletter</h4>
             <p className="text-xs text-slate-400 leading-relaxed">
@@ -258,11 +252,11 @@ export default function Footer({ settings }) {
                   placeholder="Enter your email address"
                   value={newsletterEmail}
                   onChange={(e) => setNewsletterEmail(e.target.value)}
-                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#0066FF]"
+                  className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[var(--theme-primary)]"
                 />
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-[#0066FF] hover:bg-[#0052cc] text-white font-bold text-xs rounded-xl shrink-0 transition-colors shadow-sm"
+                  className="px-4 py-2 bg-[var(--theme-primary)] hover:bg-[var(--theme-primary-hover)] text-white font-bold text-xs rounded-xl shrink-0 transition-colors shadow-sm cursor-pointer"
                 >
                   Subscribe
                 </button>
@@ -272,27 +266,27 @@ export default function Footer({ settings }) {
         </div>
       </div>
 
-      {/* Bottom Copyright & Payment Partners Bar (Matching Screenshot) */}
-      <div className="border-t border-slate-800/80 bg-[#070e1c] py-4">
+      {/* Bottom Copyright & Payment Partners Bar */}
+      <div className="border-t border-slate-800/80 bg-black/40 py-4">
         <div className="w-full max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <p>© {new Date().getFullYear()} {storeName}. All Rights Reserved.</p>
 
           {/* Payment Cards and Security Badge */}
           <div className="flex items-center flex-wrap gap-2.5">
-            <span className="px-2 py-1 bg-white text-blue-900 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
+            <span className="px-2 py-1 bg-white text-slate-800 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
               VISA
             </span>
-            <span className="px-2 py-1 bg-white text-red-600 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
+            <span className="px-2 py-1 bg-white text-[var(--theme-primary)] font-extrabold text-[10px] rounded tracking-wider shadow-xs">
               Mastercard
             </span>
-            <span className="px-2 py-1 bg-white text-teal-700 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
+            <span className="px-2 py-1 bg-white text-slate-800 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
               RuPay
             </span>
-            <span className="px-2 py-1 bg-white text-orange-600 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
+            <span className="px-2 py-1 bg-white text-slate-800 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
               UPI
             </span>
-            <span className="px-2 py-1 bg-white text-sky-600 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
-              Paytm
+            <span className="px-2 py-1 bg-white text-slate-800 font-extrabold text-[10px] rounded tracking-wider shadow-xs">
+              NetBanking
             </span>
             <div className="flex items-center gap-1 text-slate-300 font-semibold text-[11px] ml-2">
               <ShieldCheck className="w-4 h-4 text-emerald-400" />

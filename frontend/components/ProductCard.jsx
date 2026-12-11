@@ -2,16 +2,22 @@
 
 import React from 'react';
 import Link from 'next/link';
-import { Star, MessageCircle, ArrowRight } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import { Star, MessageCircle, PhoneCall } from 'lucide-react';
 import PriceDisplay from './PriceDisplay';
 import Badge from './Badge';
 import CommonImage from './CommonImage';
+import { useStoreSettings } from './common';
+import {
+  getPriorityColor,
+  getPriorityVariant,
+  getProductCoverImage,
+} from '@/lib/productColorHelper';
 
-export default function ProductCard({
-  product,
-  whatsappNumber = '919876543210',
-  onAddToCart,
-}) {
+export default function ProductCard({ product, settings: propSettings }) {
+  const router = useRouter();
+  const ctxSettings = useStoreSettings();
+  const activeSettings = propSettings || ctxSettings;
   if (!product) return null;
 
   const {
@@ -24,91 +30,108 @@ export default function ProductCard({
     rating = 4.5,
   } = product;
 
-  const displayImage =
-    (images && images[0]) ||
-    product.mainImage ||
-    'https://images.unsplash.com/photo-1523275335684-37898b6baf30?w=600&auto=format&fit=crop';
+  const priorityColor = getPriorityColor(product);
+  const priorityVariant = getPriorityVariant(product);
+  const displayImage = getProductCoverImage(product);
+
+  const displayPrice =
+    priorityVariant?.price !== undefined ? Number(priorityVariant.price) : basePrice;
+  const displayOriginalPrice =
+    priorityVariant?.originalPrice !== undefined
+      ? Number(priorityVariant.originalPrice)
+      : (originalPrice || basePrice);
 
   const discount =
     discountPercentage > 0
       ? discountPercentage
-      : originalPrice > basePrice
-      ? Math.round(((originalPrice - basePrice) / originalPrice) * 100)
+      : displayOriginalPrice > displayPrice
+      ? Math.round(((displayOriginalPrice - displayPrice) / displayOriginalPrice) * 100)
       : 0;
 
   const numericRating = Number(rating) || 4.5;
   const moq = Math.max(1, Number(product.minOrderQuantity) || 1);
 
-  const handleQuickWhatsApp = (e) => {
+  const cleanWaPhone = (activeSettings?.whatsappNumber || '919876543210').replace(/[^0-9]/g, '');
+  const callPhone = activeSettings?.helplinePhone || '+919876543210';
+
+  const handleWhatsAppClick = (e) => {
     e.preventDefault();
     e.stopPropagation();
+    const productUrl =
+      typeof window !== 'undefined' ? `${window.location.origin}/product/${slug}` : '';
+    const moqText = moq > 1 ? `\n📦 *Min. Qty:* ${moq} units` : '';
+    const message = `Hello! I want wholesale details for:\n\n🛍️ *${title}*\n💰 *Price:* ₹${Number(displayPrice).toLocaleString('en-IN')}${moqText}\n🔗 *Link:* ${productUrl}\n\nPlease share availability & bulk rates.`;
+    window.open(`https://wa.me/${cleanWaPhone}?text=${encodeURIComponent(message)}`, '_blank');
+  };
 
-    const unitPrice = product.sellingPrice || basePrice;
-    const totalPrice = unitPrice * moq;
-    const priceText = moq > 1
-      ? `₹${totalPrice.toLocaleString('en-IN')} (₹${unitPrice.toLocaleString('en-IN')} × ${moq} units)`
-      : `₹${unitPrice.toLocaleString('en-IN')}`;
-    const qtyText = moq > 1 ? `\n📦 *Order Quantity:* ${moq} units (Min. Required: ${moq})` : '';
-    const currentUrl = typeof window !== 'undefined' ? `${window.location.origin}/product/${slug}` : '';
-    const message = `Hello! I want to enquire/order this item:\n\n🛍️ *${title}*${qtyText}\n💰 *Price:* ${priceText}\n🔗 *Link:* ${currentUrl}`;
-    const cleanPhone = (whatsappNumber || '919876543210').replace(/[^0-9]/g, '');
-    window.open(`https://wa.me/${cleanPhone}?text=${encodeURIComponent(message)}`, '_blank');
+  const handleCallClick = (e) => {
+    e.stopPropagation();
+  };
+
+  const handleCardClick = () => {
+    if (slug) {
+      router.push(`/product/${slug}`);
+    }
   };
 
   return (
-    <div className="group relative bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 hover:border-blue-400 hover:shadow-md transition-all duration-300 p-2 sm:p-2.5 flex flex-col justify-between">
+    <div
+      onClick={handleCardClick}
+      className="group relative bg-white rounded-xl sm:rounded-2xl border border-slate-200/90 hover:border-[var(--theme-primary)] hover:shadow-md transition-all duration-300 p-2 sm:p-2.5 flex flex-col justify-between cursor-pointer"
+    >
       {/* Red Discount Badge: Top-Left Pill */}
       {discount > 0 && (
         <Badge
           variant="discount-solid"
           size="xs"
-          className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 bg-[#FF3B30] text-[9px] sm:text-[10px] px-1.5 sm:px-2 rounded-full shadow-2xs tracking-tight"
+          className="absolute top-1.5 left-1.5 sm:top-2 sm:left-2 z-10 bg-[var(--theme-badge-bg)] text-[9px] sm:text-[10px] font-bold px-2.5 py-[3px] sm:py-1 rounded-full shadow-2xs tracking-tight pointer-events-none"
         >
-          -{discount}%
+          {discount}% OFF
         </Badge>
       )}
 
-      {/* MOQ Badge: Top-Right Pill if minOrderQuantity > 1 */}
+      {/* MOQ Badge: Top-Left under discount if minOrderQuantity > 1 */}
       {moq > 1 && (
         <span
-          className="absolute top-1.5 right-1.5 sm:top-2 sm:right-2 z-10 bg-blue-50 text-blue-700 border border-blue-200 text-[9px] font-black px-1.5 py-0.5 rounded-full shadow-2xs tracking-tight"
+          className={`absolute ${
+            discount > 0 ? 'top-7 sm:top-8' : 'top-1.5 sm:top-2'
+          } left-1.5 sm:left-2 z-10 bg-[var(--theme-primary-subtle)] text-[var(--theme-primary)] border border-[var(--theme-primary-border)] text-[9px] font-black px-2 py-0.5 rounded-full shadow-2xs tracking-tight pointer-events-none`}
         >
           Min: {moq}
         </span>
       )}
 
-      {/* Compact Product Image Area */}
+      {/* Clickable Card Body (Image, Title, Price, Rating -> Product Detail Page) */}
       <Link
         href={`/product/${slug}`}
-        className="block relative w-full h-24 sm:h-32 md:h-36 flex items-center justify-center overflow-hidden py-1 rounded-lg"
+        onClick={(e) => e.stopPropagation()}
+        className="flex-1 flex flex-col"
       >
-        <CommonImage
-          src={displayImage}
-          alt={title}
-          wrapperClassName="w-full h-full rounded-lg bg-transparent"
-          className="group-hover:scale-105 transition-transform duration-300"
-          objectFit="contain"
-        />
-      </Link>
+        {/* Compact Product Image Area */}
+        <div className="relative w-full h-24 sm:h-32 md:h-36 flex items-center justify-center overflow-hidden py-1 rounded-lg">
+          <CommonImage
+            src={displayImage}
+            alt={title}
+            wrapperClassName="w-full h-full rounded-lg bg-transparent"
+            className="group-hover:scale-105 transition-transform duration-300"
+            objectFit="contain"
+          />
+        </div>
 
-      {/* Product Details Section (Tight Spacing) */}
-      <div className="mt-1 flex flex-col justify-between flex-1">
-        <div>
+        {/* Product Details Section (Tight Spacing) */}
+        <div className="mt-1 flex-1">
           {/* Product Title */}
-          <Link
-            href={`/product/${slug}`}
-            className="block group-hover:text-[#0066FF] transition-colors"
+          <h3
             title={title}
+            className="font-semibold text-[11px] sm:text-xs md:text-[13px] text-[var(--theme-text-primary)] group-hover:text-[var(--theme-primary)] leading-tight line-clamp-1 truncate transition-colors"
           >
-            <h3 className="font-semibold text-[11px] sm:text-xs md:text-[13px] text-[#0F172A] leading-tight line-clamp-1 truncate">
-              {title}
-            </h3>
-          </Link>
+            {title}
+          </h3>
 
           {/* Pricing Row: Common PriceDisplay Component */}
           <PriceDisplay
-            price={basePrice}
-            originalPrice={originalPrice}
+            price={displayPrice}
+            originalPrice={displayOriginalPrice}
             size="card-blue"
             className="mt-0.5 sm:mt-1"
           />
@@ -132,27 +155,32 @@ export default function ProductCard({
             </span>
           </div>
         </div>
+      </Link>
 
-        {/* Action Buttons: WhatsApp & View (Dual Buttons) */}
-        <div className="grid grid-cols-2 gap-1.5 mt-2 pt-1.5 border-t border-slate-100">
-          <button
-            onClick={handleQuickWhatsApp}
-            title="Order on WhatsApp"
-            className="flex items-center justify-center gap-1 py-1.5 px-1 sm:px-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-[10px] sm:text-xs text-center shadow-2xs active:scale-95 transition-all tracking-tight"
-          >
-            <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-            <span>WhatsApp</span>
-          </button>
+      {/* Direct Wholesale Actions: WhatsApp & Call in Same Row */}
+      <div className="mt-2 pt-1.5 border-t border-slate-100 grid grid-cols-2 gap-1 sm:gap-1.5">
+        <button
+          type="button"
+          onClick={handleWhatsAppClick}
+          title="Enquire on WhatsApp"
+          className="flex items-center justify-center gap-1 py-1.5 sm:py-2 px-1.5 sm:px-2.5 rounded-full font-bold text-[10px] sm:text-xs text-white shadow-2xs active:scale-95 transition-all tracking-tight cursor-pointer"
+          style={{ backgroundColor: 'var(--theme-whatsapp)' }}
+        >
+          <MessageCircle className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+          <span className="truncate">WhatsApp</span>
+        </button>
 
-          <Link
-            href={`/product/${slug}`}
-            title="View Details"
-            className="flex items-center justify-center gap-0.5 sm:gap-1 py-1.5 px-1 sm:px-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold text-[10px] sm:text-xs text-center shadow-2xs active:scale-95 transition-all tracking-tight"
-          >
-            <span>View</span>
-            <ArrowRight className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
-          </Link>
-        </div>
+        <a
+          href={`tel:${callPhone}`}
+          onClick={handleCallClick}
+          title="Call to Enquire"
+          aria-label="Call to Enquire"
+          className="flex items-center justify-center gap-1 py-1.5 sm:py-2 px-1.5 sm:px-2.5 rounded-full font-bold text-[10px] sm:text-xs text-white shadow-2xs active:scale-95 transition-all tracking-tight cursor-pointer"
+          style={{ backgroundColor: 'var(--theme-call)' }}
+        >
+          <PhoneCall className="w-3 h-3 sm:w-3.5 sm:h-3.5 shrink-0" />
+          <span className="truncate">Call</span>
+        </a>
       </div>
     </div>
   );

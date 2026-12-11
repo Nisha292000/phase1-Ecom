@@ -1,9 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { Flame, ArrowLeft, ChevronRight } from 'lucide-react';
+import { ArrowLeft } from 'lucide-react';
 import ProductCard from '@/components/ProductCard';
 import { Heading } from '@/components/SectionHeader';
+import { SectionIconBadge } from '@/components/SectionIcon';
 import Container from '@/components/Container';
 import Breadcrumb from '@/components/Breadcrumb';
 import Badge from '@/components/Badge';
@@ -21,7 +22,7 @@ export async function generateMetadata({ params }) {
 
   return {
     title: `${section.title} - Exclusive Deals | DeopersIndia`,
-    description: section.subtitle || 'Browse all curated discount deals and order directly via WhatsApp.',
+    description: section.subtitle || 'Browse all curated discount deals with fast delivery and easy online checkout.',
   };
 }
 
@@ -35,9 +36,6 @@ export default async function SpecialSectionPage({ params }) {
   if (!section) {
     notFound();
   }
-
-  const whatsappNum = settings?.whatsappNumber || '919876543210';
-  const cleanPhone = whatsappNum.replace(/[^0-9]/g, '');
 
   return (
     <div className="min-h-screen bg-white py-4 sm:py-6">
@@ -56,15 +54,17 @@ export default async function SpecialSectionPage({ params }) {
         <div className="bg-white rounded-2xl p-4 sm:p-5 border border-slate-200 shadow-xs mb-5 sm:mb-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-2 sm:p-2.5 rounded-xl bg-rose-50 text-rose-600 shrink-0">
-                <Flame className="w-5 h-5 sm:w-6 sm:h-6 fill-rose-500 text-rose-500" />
-              </div>
+              <SectionIconBadge
+                icon={settings?.sectionIcon}
+                iconColor={settings?.sectionIconColor}
+                size="lg"
+              />
               <div>
                 <Heading as="h1" size="page">
                   {section.title}
                 </Heading>
                 <p className="text-xs sm:text-sm text-slate-500 font-medium mt-0.5">
-                  {section.subtitle || 'All featured discount items with immediate WhatsApp & phone ordering.'}
+                  {section.subtitle || 'All featured discount items ready for instant cart & home delivery.'}
                 </p>
                 <div className="flex items-center gap-2 mt-2">
                   <Badge variant="brand" size="md">
@@ -105,7 +105,6 @@ export default async function SpecialSectionPage({ params }) {
                 <ProductCard
                   key={product._id || index}
                   product={product}
-                  whatsappNumber={cleanPhone}
                 />
               );
             })}

@@ -6,6 +6,8 @@ export default function VariantSelector({
   attributes = [],
   variants = [],
   colorImages = {},
+  defaultColor = '',
+  colorPriority = [],
   basePrice,
   onVariantChange,
 }) {
@@ -17,11 +19,47 @@ export default function VariantSelector({
     ? Object.fromEntries(colorImages)
     : colorImages || {};
 
+  // Target priority color (from defaultColor, colorPriority[0], or first option of Color attribute)
+  const targetColor =
+    defaultColor ||
+    (Array.isArray(colorPriority) && colorPriority[0]) ||
+    (() => {
+      const cAttr = attributes.find(
+        (a) => a && a.name && (a.name.toLowerCase() === 'color' || a.name.toLowerCase() === 'colour')
+      );
+      return cAttr?.options?.[0] || '';
+    })();
+
   // Pre-select default variant so customer can immediately order without clicking
   useEffect(() => {
     if (variants.length > 0) {
-      const defaultVariant =
-        variants.find((v) => Number(v.price) === Number(basePrice)) || variants[0];
+      let defaultVariant = null;
+
+      // 1. If targetColor exists, try to find an active variant matching targetColor
+      if (targetColor) {
+        const lowerTarget = String(targetColor).toLowerCase();
+        defaultVariant = variants.find((v) => {
+          if (v.isActive === false) return false;
+          const vAttrs =
+            typeof v.attributes?.entries === 'function'
+              ? Object.fromEntries(v.attributes)
+              : v.attributes || {};
+          return Object.entries(vAttrs).some(
+            ([k, val]) =>
+              (k.toLowerCase() === 'color' || k.toLowerCase() === 'colour') &&
+              String(val).toLowerCase() === lowerTarget
+          );
+        });
+      }
+
+      // 2. Fallback to basePrice or first active variant
+      if (!defaultVariant) {
+        defaultVariant =
+          variants.find((v) => v.isActive !== false && Number(v.price) === Number(basePrice)) ||
+          variants.find((v) => v.isActive !== false) ||
+          variants[0];
+      }
+
       const initialAttrs =
         typeof defaultVariant.attributes?.entries === 'function'
           ? Object.fromEntries(defaultVariant.attributes)
@@ -33,13 +71,19 @@ export default function VariantSelector({
       const defaultAttrs = {};
       attributes.forEach((attr) => {
         if (attr.options?.length > 0) {
-          defaultAttrs[attr.name] = attr.options[0];
+          const isColor =
+            attr.name && (attr.name.toLowerCase() === 'color' || attr.name.toLowerCase() === 'colour');
+          if (isColor && targetColor && attr.options.includes(targetColor)) {
+            defaultAttrs[attr.name] = targetColor;
+          } else {
+            defaultAttrs[attr.name] = attr.options[0];
+          }
         }
       });
       setSelectedAttributes(defaultAttrs);
       if (onVariantChange) onVariantChange(null, defaultAttrs);
     }
-  }, [attributes, variants, basePrice]);
+  }, [attributes, variants, basePrice, defaultColor, colorPriority]);
 
   const handleSelectOption = (attrName, optionValue) => {
     const updated = { ...selectedAttributes, [attrName]: optionValue };
@@ -73,6 +117,20 @@ export default function VariantSelector({
     <div className="space-y-5 my-6">
       {attributes.map((attr) => {
         const currentSelected = selectedAttributes[attr.name];
+        const isColorAttr =
+          attr.name &&
+          (attr.name.toLowerCase() === 'color' || attr.name.toLowerCase() === 'colour');
+
+        let displayOptions = Array.isArray(attr.options) ? [...attr.options] : [];
+        if (isColorAttr && Array.isArray(colorPriority) && colorPriority.length > 0) {
+          displayOptions.sort((a, b) => {
+            const idxA = colorPriority.indexOf(a);
+            const idxB = colorPriority.indexOf(b);
+            const posA = idxA !== -1 ? idxA : 999;
+            const posB = idxB !== -1 ? idxB : 999;
+            return posA - posB;
+          });
+        }
 
         return (
           <div key={attr.name} className="space-y-2">
@@ -86,11 +144,8 @@ export default function VariantSelector({
             </div>
 
             <div className="flex flex-wrap gap-2.5">
-              {attr.options.map((option) => {
+              {displayOptions.map((option) => {
                 const isSelected = currentSelected === option;
-                const isColorAttr =
-                  attr.name.toLowerCase() === 'color' ||
-                  attr.name.toLowerCase() === 'colour';
                 const colorOptionData = isColorAttr ? normalizedColorImages[option] : null;
                 const colorThumbnail = Array.isArray(colorOptionData)
                   ? colorOptionData[0]

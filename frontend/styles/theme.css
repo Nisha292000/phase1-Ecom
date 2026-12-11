@@ -1,54 +1,100 @@
 /* ========================================================
    GLOBAL E-COMMERCE THEME VARIABLES & DESIGN TOKENS
-   DeopersIndia Design System (Customizable for Clients)
+   Unified Red Theme Design System (Client Customizable)
+   All colors across the entire website must derive from here.
    ======================================================== */
 
 :root {
-  /* Brand Primary & Accents (DeopersIndia Blue & Warm Gold) */
-  --theme-primary: #0066ff;
-  /* Vibrant Royal Blue */
-  --theme-primary-hover: #0052cc;
-  --theme-primary-light: #ebf3ff;
-  --theme-primary-dark: #0040a8;
+  /* ======================================================
+     BRAND PRIMARY - UNIFIED RED THEME (ALL SHADES)
+     ====================================================== */
+  --theme-primary: #dc2626;         /* Primary Red (Tailwind Red-600) */
+  --theme-primary-hover: #b91c1c;   /* Red-700 for hover states */
+  --theme-primary-active: #991b1b;  /* Red-800 for active/pressed states */
+  --theme-primary-dark: #7f1d1d;    /* Red-900 deep shade */
+  --theme-primary-darker: #450a0a;  /* Red-950 deepest accent */
+  --theme-primary-muted: #ef4444;   /* Red-500 brighter mid-tone */
+  --theme-primary-border: #fca5a5;  /* Red-300 soft border */
+  --theme-primary-light: #fee2e2;   /* Red-100 light tint */
+  --theme-primary-subtle: #fef2f2;  /* Red-50 ultra-light background */
+  --theme-primary-glow: rgba(220, 38, 38, 0.25);
+  --theme-primary-tint: rgba(220, 38, 38, 0.08);
 
-  --theme-secondary: #0b1528;
-  /* Deep Header/Footer Navy */
-  --theme-secondary-hover: #16243e;
-  --theme-secondary-card: #111e38;
+  /* Secondary Dark Charcoal / Slate (for contrast headers & surfaces) */
+  --theme-secondary: #0b0f19;       /* Deep Luxury Charcoal */
+  --theme-secondary-hover: #161e31;
+  --theme-secondary-card: #0f172a;
 
-  --theme-accent: #ffb800;
-  /* Yellow/Gold Deals & Badges */
-  --theme-accent-hover: #e5a600;
-  --theme-accent-light: #fff9e6;
+  /* Accent & Deal Tokens (Unified in Red Theme) */
+  --theme-accent: #dc2626;
+  --theme-accent-hover: #b91c1c;
+  --theme-accent-light: #fee2e2;
+  --theme-accent-gold: #f59e0b;     /* Reserved for star ratings */
 
   /* Direct Action Colors (WhatsApp & Phone) */
   --theme-whatsapp: #25d366;
   --theme-whatsapp-hover: #128c7e;
   --theme-whatsapp-light: #e8f9ef;
-  --theme-call: #0284c7;
-  --theme-call-hover: #0369a1;
+  --theme-call: #dc2626;
+  --theme-call-hover: #b91c1c;
 
   /* Status Colors */
   --theme-success: #10b981;
   --theme-warning: #f59e0b;
-  --theme-danger: #ef4444;
-  /* Discount Badges */
-  --theme-info: #0066ff;
+  --theme-danger: #dc2626;
+  --theme-info: #dc2626;
+
+  /* Header & Navbar Design Tokens */
+  --theme-header-bg: #ffffff;
+  --theme-navbar-bg: #0b0f19;
+  --theme-navbar-active: #dc2626;
+  --theme-navbar-active-hover: #b91c1c;
+  --theme-search-btn-bg: #dc2626;
+  --theme-search-btn-hover: #b91c1c;
+  --theme-badge-bg: #dc2626;
+
+  /* Announcement & Contact Strip */
+  --theme-contact-strip-bg: linear-gradient(90deg, #7f1d1d 0%, #dc2626 50%, #991b1b 100%);
+  --theme-contact-strip-badge: #dc2626;
+  --theme-contact-strip-cta: #ffffff;
+  --theme-contact-strip-cta-hover: #fee2e2;
+
+  /* Mobile Drawer Design Tokens */
+  --theme-drawer-bg: #ffffff;
+  --theme-drawer-header-bg: #0b0f19;
+  --theme-drawer-active-bg: #fee2e2;
+  --theme-drawer-active-text: #dc2626;
+
+  /* Shoppable Videos Tokens */
+  --theme-video-badge-bg: #dc2626;
+  --theme-video-badge-text: #ffffff;
+  --theme-video-icon-bg: #fee2e2;
+  --theme-video-icon-color: #dc2626;
+  --theme-video-btn-bg: var(--theme-primary);
+  --theme-video-btn-hover: var(--theme-primary-hover);
 
   /* Neutral Backgrounds & Borders */
   --theme-bg-main: #ffffff;
-  /* Pure White UI Background */
   --theme-bg-card: #ffffff;
   --theme-bg-subtle: #f8fafc;
+  --theme-surface-tint: #fef2f2;
   --theme-border: #e2e8f0;
   --theme-border-hover: #cbd5e1;
 
   /* Typography */
-  --theme-text-primary: #0b1528;
+  --theme-text-primary: #0b0f19;
   --theme-text-secondary: #475569;
   --theme-text-muted: #94a3b8;
 
-  /* Transitions & Radii */
+  /* USP Trust Strip Tokens */
+  --theme-usp-bg: var(--theme-surface-tint);
+  --theme-usp-divider: var(--theme-border);
+  --theme-usp-icon: var(--theme-text-primary);
+  --theme-usp-icon-hover: var(--theme-primary);
+  --theme-usp-title: var(--theme-text-primary);
+  --theme-usp-subtitle: var(--theme-text-secondary);
+
+  /* Radii & Transitions */
   --radius-sm: 0.375rem;
   --radius-md: 0.5rem;
   --radius-lg: 0.75rem;
@@ -56,6 +102,44 @@
   --radius-full: 9999px;
   --transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
   --transition-normal: 250ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  /* Luxury Header & Mega-Menu Tokens (Common CSS) */
+  --theme-gold-dark: #b45309;
+  --theme-gold: #f59e0b;
+  --theme-gold-shine: #fef08a;
+  --theme-gold-tint: #fef3c7;
+  --theme-gold-tint-hover: #fde68a;
+  --theme-header-ribbon-border: linear-gradient(90deg, var(--theme-gold-dark), var(--theme-gold-shine), var(--theme-gold), var(--theme-gold-shine), var(--theme-gold-dark));
+  --theme-header-slant-bg: linear-gradient(135deg, var(--theme-primary-muted) 0%, var(--theme-primary) 50%, var(--theme-primary-active) 100%);
+  --theme-header-slant-hover: linear-gradient(135deg, var(--theme-primary) 0%, var(--theme-primary-hover) 50%, var(--theme-primary-dark) 100%);
+  --theme-header-glow: 0 4px 18px -2px var(--theme-primary-glow);
+}
+
+/* Luxury Angled Header Ribbon */
+.header-angled-ribbon-outer {
+  background: var(--theme-header-ribbon-border);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 30px) 100%, 30px 100%);
+  padding: 0 2px 2px 2px;
+}
+
+.header-angled-ribbon-inner {
+  background-color: var(--theme-secondary);
+  clip-path: polygon(0 0, 100% 0, calc(100% - 29px) 100%, 29px 100%);
+}
+
+.header-slant-pill {
+  background: var(--theme-header-slant-bg);
+  box-shadow: var(--theme-header-glow);
+  transform: skewX(-14deg);
+  transition: all var(--transition-fast);
+}
+
+.header-slant-pill:hover {
+  background: var(--theme-header-slant-hover);
+}
+
+.header-slant-pill-content {
+  transform: skewX(14deg);
 }
 
 /* Custom Utility Classes */
@@ -92,4 +176,60 @@
 /* Smooth transitions */
 .smooth-hover {
   transition: all 0.2s ease-in-out;
+}
+
+/* USP Trust Strip Component Classes */
+.usp-strip-container {
+  background-color: var(--theme-usp-bg);
+}
+
+.usp-strip-icon {
+  color: var(--theme-usp-icon);
+  transition: color var(--transition-fast), transform var(--transition-fast);
+}
+
+.usp-strip-item:hover .usp-strip-icon {
+  color: var(--theme-usp-icon-hover);
+  transform: scale(1.06);
+}
+
+.usp-strip-title {
+  color: var(--theme-usp-title);
+}
+
+.usp-strip-subtitle {
+  color: var(--theme-usp-subtitle);
+}
+
+.usp-strip-divider {
+  background-color: var(--theme-usp-divider);
+}
+
+/* Print Styles */
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 10mm;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  header,
+  footer,
+  nav,
+  .print\:hidden {
+    display: none !important;
+  }
+
+  #tax-invoice-printable {
+    border: none !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
+  }
 }

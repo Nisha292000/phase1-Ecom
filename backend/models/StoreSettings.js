@@ -152,19 +152,102 @@ const storeSettingsSchema = new mongoose.Schema(
       twitter: { type: String, default: 'https://x.com' },
       linkedin: { type: String, default: 'https://linkedin.com' },
     },
-    // Editable Legal & Policy Documents
-    privacyPolicyContent: {
+    // Shipping Rules (Admin Controlled)
+    shippingMode: {
       type: String,
-      default: '',
+      enum: ['free', 'flat', 'percentage', 'threshold'],
+      default: 'threshold', // free above threshold
     },
-    termsAndConditionsContent: {
-      type: String,
-      default: '',
+    flatShippingRate: {
+      type: Number,
+      default: 60,
+      min: 0,
+    },
+    percentageShippingRate: {
+      type: Number,
+      default: 5,
+      min: 0,
+      max: 100,
+    },
+    freeShippingThreshold: {
+      type: Number,
+      default: 999,
+      min: 0,
+    },
+    // Order Operations & Policies
+    codEnabled: {
+      type: Boolean,
+      default: true,
+    },
+    returnWindowDays: {
+      type: Number,
+      default: 7,
+      min: 0,
     },
     // Store Mode
     storeMode: {
       type: String,
-      default: 'whatsapp',
+      default: 'retail', // Transitioning to full retail self-serve store
+    },
+    // Global Home Section Festive Icon (Optional — empty by default)
+    sectionIcon: {
+      type: String,
+      default: '',
+      trim: true,
+    },
+    sectionIconColor: {
+      type: String,
+      default: 'rose',
+      trim: true,
+    },
+    sectionIconOnCategories: {
+      type: Boolean,
+      default: false,
+    },
+    // GST & Invoice Configuration (Dynamic Admin Controlled)
+    gstNumber: {
+      type: String,
+      default: '',
+      trim: true,
+      uppercase: true,
+    },
+    panNumber: {
+      type: String,
+      default: '',
+      trim: true,
+      uppercase: true,
+    },
+    storeState: {
+      type: String,
+      default: 'Delhi',
+      trim: true,
+    },
+    defaultGstRate: {
+      type: Number,
+      default: 18,
+      min: 0,
+      max: 28,
+    },
+    defaultHsnCode: {
+      type: String,
+      default: '8708',
+      trim: true,
+    },
+    invoicePrefix: {
+      type: String,
+      default: 'INV',
+      trim: true,
+      uppercase: true,
+    },
+    invoiceTerms: {
+      type: String,
+      default: '1. All product prices are inclusive of applicable GST under Indian GST Law.\n2. Goods once sold can be returned or exchanged within the return window as per store policy.\n3. This is a computer-generated tax invoice and does not require a physical signature.',
+      trim: true,
+    },
+    authorizedSignatory: {
+      type: String,
+      default: 'Authorized Signatory',
+      trim: true,
     },
   },
   {
